@@ -24,8 +24,16 @@ public abstract class DebugScreenOverlayMixin {
     private void f3advanced$replaceDebugOverlay(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 */
 //?}
-        DebugScreenOverlay overlay = (DebugScreenOverlay)(Object)this;
+//? if <1.20.2 {
+/*      if (!Minecraft.getInstance().options.renderDebug) {
+*/
+//?} else if >=1.21.9 {
+/*      if (!Minecraft.getInstance().debugEntries.isOverlayVisible()) {
+*/
+//?} else {
+        DebugScreenOverlay overlay = (DebugScreenOverlay) (Object) this;
         if (!overlay.showDebugScreen()) {
+//?}
             return;
         }
         F3AdvancedHud.renderedByMixin = true;

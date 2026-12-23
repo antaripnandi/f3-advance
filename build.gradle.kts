@@ -1,6 +1,3 @@
-import java.io.File
-import java.util.zip.ZipFile
-
 plugins {
     id("dev.kikugie.loom-back-compat")
     id("maven-publish")
@@ -10,7 +7,7 @@ val modId = "f3advanced"
 val mcVersion = sc.current.version
 
 group = "com.f3advanced"
-version = "0.1.1+mc$mcVersion"
+version = "0.1.3+mc$mcVersion"
 
 repositories {
     maven("https://maven.fabricmc.net/")
@@ -44,6 +41,7 @@ val fabricApiVersions = mapOf(
     "26.1.2" to "0.155.2+26.1.2",
     "26.2" to "0.156.0+26.2",
     "26.3" to "0.161.0+26.3",
+    "26.4.1" to "0.170.0+26.4.1",
 )
 
 val modMenuVersions = mapOf(
@@ -71,6 +69,7 @@ val modMenuVersions = mapOf(
     "26.1.2" to "18.0.0",
     "26.2" to "18.0.0",
     "26.3" to "18.0.0",
+    "26.4.1" to "22.0.0-rc.3",
 )
 
 val clothConfigVersions = mapOf(
@@ -98,6 +97,7 @@ val clothConfigVersions = mapOf(
     "26.1.2" to "26.1.154",
     "26.2" to "26.1.154",
     "26.3" to "26.1.154",
+    "26.4.1" to "26.4.173",
 )
 
 val javaVersion = when {
@@ -124,7 +124,7 @@ loom {
 dependencies {
     minecraft("com.mojang:minecraft:$mcVersion")
     loomx.applyMojangMappings()
-    modImplementation("net.fabricmc:fabric-loader:0.19.3")
+    modImplementation("net.fabricmc:fabric-loader:0.20.1")
     modImplementation("net.fabricmc.fabric-api:fabric-api:${fabricApiVersions[mcVersion] ?: error("Missing Fabric API version for $mcVersion")}")
     val localModMenu = rootProject.file("work/libs/modmenu-${modMenuVersions[mcVersion]}.jar")
     val localCloth = rootProject.file("work/libs/cloth-config-${clothConfigVersions[mcVersion]}-fabric.jar")
@@ -142,6 +142,10 @@ dependencies {
 }
 
 val minecraftDependencyRanges = mapOf(
+    "1.20.1" to ">=1.20 <=1.20.1",
+    "1.20.2" to "1.20.2",
+    "1.20.4" to ">=1.20.3 <=1.20.4",
+    "1.20.6" to ">=1.20.5 <=1.20.6",
     "1.21.1" to ">=1.21 <=1.21.1",
     "1.21.4" to ">=1.21.2 <=1.21.4",
     "1.21.5" to "1.21.5",
@@ -151,12 +155,18 @@ val minecraftDependencyRanges = mapOf(
     "26.1.2" to "26.1.2",
     "26.2" to "26.2",
     "26.3" to "26.3",
+    "26.4.1" to ">=26.4 <26.5",
 )
 
 tasks.processResources {
     val mcRange = minecraftDependencyRanges[mcVersion] ?: mcVersion
     inputs.property("version", project.version)
     inputs.property("minecraft_version", mcRange)
+    val mixinJavaLevel = if (javaVersion == 17) "JAVA_17" else "JAVA_21"
+    inputs.property("mixin_java_level", mixinJavaLevel)
+    filesMatching("f3advanced.client.mixins.json") {
+        expand("mixin_java_level" to mixinJavaLevel)
+    }
     filesMatching("fabric.mod.json") {
         expand(
             "version" to project.version,
@@ -178,27 +188,4 @@ tasks.register<Copy>("copyBuiltJarToOutputs") {
     dependsOn(loomx.modJar)
     from(loomx.modJar.flatMap { it.archiveFile })
     into(rootProject.layout.projectDirectory.dir("outputs"))
-}
-
-val jarPath = File("C:\\Users\\banta\\.gradle\\caches\\fabric-loom\\minecraftMaven\\net\\minecraft\\minecraft-clientonly-deobf\\26.1.2\\minecraft-clientonly-deobf-26.1.2.jar")
-if (jarPath.exists() && mcVersion == "26.1.2") {
-    println("=== DIAGNOSTIC START ===")
-    ZipFile(jarPath).use { zip ->
-        val list = listOf(
-            "net/minecraft/client/gui/components/DebugScreenOverlay.class",
-            "net/minecraft/client/gui/GuiGraphicsExtractor.class",
-            "net/minecraft/client/gui/screens/Screen.class"
-        )
-        for (name in list) {
-            val entry = zip.getEntry(name) ?: continue
-            println("--- $name ---")
-            val reader = org.objectweb.asm.ClassReader(zip.getInputStream(entry))
-            val node = org.objectweb.asm.tree.ClassNode()
-            reader.accept(node, 0)
-            node.methods.forEach { method ->
-                println("${method.name}${method.desc}")
-            }
-        }
-    }
-    println("=== DIAGNOSTIC END ===")
 }

@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 //?}
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 //? if <26.3 {
 import org.lwjgl.glfw.GLFW;
 //?}
@@ -29,6 +30,7 @@ public final class F3AdvancedClient implements ClientModInitializer {
     private static KeyMapping toggleTarget;
     private static KeyMapping toggleSystem;
     private static boolean chordWasDown;
+    private static Screen configScreen;
 
     @Override
     public void onInitializeClient() {
@@ -45,7 +47,7 @@ public final class F3AdvancedClient implements ClientModInitializer {
                 F3AdvancedHud.render(client, graphics);
             }
         });
-//?} else {
+//?} else if <26.4 {
 /*      net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.attachElementAfter(
                 net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT,
                 net.minecraft.resources.Identifier.fromNamespaceAndPath("f3advanced", "hud"),
@@ -59,14 +61,42 @@ public final class F3AdvancedClient implements ClientModInitializer {
                 }
         );
 */
+//?} else {
+/*      net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.attachElementAfter(
+                net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT,
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("f3advanced", "hud"),
+                graphics -> {
+                    Minecraft client = Minecraft.getInstance();
+                    boolean alreadyRendered = F3AdvancedHud.renderedByMixin;
+                    F3AdvancedHud.renderedByMixin = false;
+                    if (F3AdvancedConfig.INSTANCE.alwaysOn && !alreadyRendered) {
+                        F3AdvancedHud.render(client, graphics);
+                    }
+                }
+        );
+*/
 //?}
     }
 
     public static void openConfigScreen(Minecraft client) {
+        Screen parent = currentScreen(client);
+        if (parent != null && parent == configScreen) {
+            return;
+        }
+        configScreen = F3AdvancedConfigScreen.create(parent);
 //? if <26.2 {
-        client.setScreen(F3AdvancedConfigScreen.create(client.screen));
+        client.setScreen(configScreen);
 //?} else {
-/*      client.gui.setScreen(F3AdvancedConfigScreen.create(client.gui.screen()));
+/*      client.gui.setScreen(configScreen);
+*/
+//?}
+    }
+
+    private static Screen currentScreen(Minecraft client) {
+//? if <26.2 {
+        return client.screen;
+//?} else {
+/*      return client.gui.screen();
 */
 //?}
     }
@@ -145,8 +175,16 @@ public final class F3AdvancedClient implements ClientModInitializer {
                 && InputConstants.isKeyDown(InputConstants.KEY_M);
 */
 //?}
+        Screen screen = currentScreen(client);
+        if (configScreen != screen) {
+            configScreen = null;
+        }
         if (chordDown && !chordWasDown) {
-            openConfigScreen(client);
+            if (configScreen != null) {
+                configScreen.onClose();
+            } else if (screen == null) {
+                openConfigScreen(client);
+            }
         }
         chordWasDown = chordDown;
 

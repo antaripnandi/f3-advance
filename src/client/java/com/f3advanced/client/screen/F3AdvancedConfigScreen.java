@@ -55,11 +55,17 @@ public final class F3AdvancedConfigScreen extends Screen {
     @Override
 //? if <26.1 {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-//?} else {
+//?} else if <26.4 {
 /*  public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
 */
+//?} else {
+/*  public void extractRenderState(GuiGraphicsExtractor graphics) {
+*/
 //?}
-//? if <1.21.4 {
+//? if <1.20.2 {
+/*      renderBackground(graphics);
+*/
+//?} else if <1.21.4 {
 /*      renderBackground(graphics, mouseX, mouseY, delta);
 */
 //?}
@@ -73,8 +79,11 @@ public final class F3AdvancedConfigScreen extends Screen {
 //?}
 //? if <26.1 {
         super.render(graphics, mouseX, mouseY, delta);
-//?} else {
+//?} else if <26.4 {
 /*      super.extractRenderState(graphics, mouseX, mouseY, delta);
+*/
+//?} else {
+/*      super.extractRenderState(graphics);
 */
 //?}
     }

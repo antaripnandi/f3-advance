@@ -39,7 +39,12 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+//? if <26.3 {
 import org.lwjgl.opengl.GL11;
+//?} else {
+/*import com.mojang.blaze3d.systems.RenderSystem;
+*/
+//?}
 
 public final class F3AdvancedHud {
     private static final int GRAPH_SAMPLES = 48;
@@ -388,7 +393,13 @@ public final class F3AdvancedHud {
     }
 
     private static String gpuRenderer() {
+//? if <26.3 {
         String renderer = GL11.glGetString(GL11.GL_RENDERER);
+//?} else {
+/*      var device = RenderSystem.tryGetDevice();
+        String renderer = device == null ? null : device.getDeviceInfo().name();
+*/
+//?}
         return renderer == null || renderer.isBlank() ? "unknown" : renderer;
     }
 
